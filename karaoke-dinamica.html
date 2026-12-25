@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dinámica Karaoke Concepto + Palabra</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background: linear-gradient(160deg, #0f0c29, #302b63, #24243e);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+  }
+  .screen {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1.2rem;
+    text-align: center;
+    height: 100%;
+  }
+  .screen.active { display: flex; }
+
+  h1 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(90deg, #ff6b6b, #ffd93d);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .subtitle {
+    font-size: 1rem;
+    opacity: 0.85;
+    margin-bottom: 1.5rem;
+  }
+  .players-list {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    margin-bottom: 2rem;
+    opacity: 0.9;
+  }
+  .btn {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 1rem 2.2rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+    min-width: 200px;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn.secondary {
+    background: linear-gradient(135deg, #5f27cd, #341f97);
+    box-shadow: 0 8px 25px rgba(95, 39, 205, 0.4);
+    margin-top: 1rem;
+  }
+  .btn.small {
+    padding: 0.7rem 1.4rem;
+    font-size: 1rem;
+    min-width: 140px;
+  }
+
+  .player-name {
+    font-size: 2.4rem;
+    font-weight: 800;
+    margin-bottom: 0.3rem;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+  .player-label {
+    font-size: 1rem;
+    opacity: 0.7;
+    margin-bottom: 2rem;
+  }
+
+  .cards-container {
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    margin: 1rem 0;
+  }
+  .card {
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 1.4rem 1rem;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  .card.concepto {
+    background: linear-gradient(135deg, rgba(255,107,107,0.25), rgba(255,217,61,0.15));
+    border-color: rgba(255,217,61,0.4);
+  }
+  .card.palabra {
+    background: linear-gradient(135deg, rgba(95,39,205,0.3), rgba(72,52,212,0.2));
+    border-color: rgba(130,90,255,0.5);
+  }
+  .card-label {
+    font-size: 0.85rem;
+    opacity: 0.75;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 0.4rem;
+  }
+  .card-text {
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .timer-section {
+    margin: 1.2rem 0 0.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .timer {
+    font-size: 4.2rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -2px;
+    text-shadow: 0 0 30px rgba(255,255,255,0.3);
+  }
+  .timer.warning { color: #ff6b6b; }
+  .timer.critical { color: #ff3838; animation: pulse 0.6s infinite; }
+  @keyframes pulse {
+    50% { transform: scale(1.05); }
+  }
+
+  .controls {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+  .exit-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    border-radius: 30px;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    z-index: 10;
+  }
+  .exit-btn:active { background: rgba(255,255,255,0.25); }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div id="startScreen" class="screen active">
+  <h1>Dinámica Karaoke</h1>
+  <div class="subtitle">Concepto + Palabra</div>
+  <div class="players-list">
+    Lupita<br>
+    Jessi<br>
+    Zai<br>
+    Paco<br>
+    Gabo
+  </div>
+  <button class="btn" onclick="startGame()">Iniciar</button>
+</div>
+
+<div id="playerScreen" class="screen">
+  <button class="exit-btn" onclick="exitGame()">Salir</button>
+  <div class="player-label">Turno de</div>
+  <div class="player-name" id="playerName">Lupita</div>
+  <button class="btn" id="drawBtn" onclick="drawCards()">Sacar Cartas</button>
+</div>
+
+<div id="playScreen" class="screen">
+  <button class="exit-btn" onclick="exitGame()">Salir</button>
+  <div class="player-label">Turno de</div>
+  <div class="player-name" id="playPlayerName">Lupita</div>
+
+  <div class="cards-container">
+    <div class="card concepto">
+      <div class="card-label">Concepto</div>
+      <div class="card-text" id="conceptoText">—</div>
+    </div>
+    <div class="card palabra">
+      <div class="card-label">Palabra</div>
+      <div class="card-text" id="palabraText">—</div>
+    </div>
+  </div>
+
+  <div class="timer-section">
+    <div class="timer" id="timerDisplay">01:00</div>
+    <div class="controls">
+      <button class="btn small" id="pauseBtn" onclick="togglePause()">Pausa</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const players = ["Lupita", "Jessi", "Zai", "Paco", "Gabo"];
+
+const conceptos = [
+  "Canción de amor", "Canción de despecho", "Canción de los 80", "Canción de los 90",
+  "Canción de los 2000", "Cumbia tradicional", "Bolero de los 90", "Rock en español",
+  "Canción de Gloria Trevi", "Canción de Los Bukis", "Canción de Marco Antonio Solís",
+  "Canción de Amanda Miguel", "Canción del musical Mentiras", "Canción de El Tri",
+  "Canción triste", "Canción alegre", "Canción de baile", "Canción romántica",
+  "Canción de desamor", "Canción mexicana", "Rancheras", "Canción de los 70",
+  "Canción para cantar en grupo", "Canción de corazón roto", "Canción de fiesta",
+  "Canción de nostalgia", "Canción de juventud", "Canción de pareja", "Canción de soledad",
+  "Canción de pasión", "Canción de celos", "Canción de reconciliación", "Canción de despedida",
+  "Canción de encuentro", "Canción de verano", "Canción de noche", "Canción de lluvia",
+  "Canción de sol", "Canción de ciudad", "Canción de pueblo", "Canción de carretera",
+  "Canción de bar", "Canción de cantina", "Canción de discoteca", "Canción de karaoke",
+  "Canción de banda", "Canción de solista", "Canción de dúo", "Canción de mujer",
+  "Canción de hombre", "Canción de juerga", "Canción de lamento", "Canción de celebración",
+  "Canción de amor eterno", "Canción de primer amor", "Canción de engaño", "Canción de mentira",
+  "Canción de promesa", "Canción de olvido", "Canción de recuerdo", "Canción lenta",
+  "Canción rápida", "Canción de guitarra", "Canción de balada", "Canción de pop",
+  "Canción de cumbia", "Canción tropical", "Canción de salsa", "Canción norteña",
+  "Canción de grupo", "Canción de despecho clásico", "Canción de Amanda Miguel o similar"
+];
+
+const palabras = [
+  "amor", "corazón", "noche", "luna", "sol", "estrellas", "mar", "cielo",
+  "dolor", "lágrimas", "beso", "abrazo", "vida", "tiempo", "siempre", "nunca",
+  "hoy", "mañana", "ayer", "tú", "yo", "casa", "calle", "ciudad",
+  "baile", "fiesta", "vino", "cerveza", "tequila", "bar", "cantina", "taxi",
+  "coche", "carretera", "lluvia", "viento", "fuego", "rosa", "flor", "sueño",
+  "realidad", "mentira", "verdad", "promesa", "anillo", "celos", "engaño", "olvido",
+  "recuerdo", "nostalgia", "juventud", "amigo", "amiga", "madre", "padre", "hijo",
+  "ojos", "boca", "manos", "piel", "alma", "cuerpo", "sangre", "hielo",
+  "calor", "frío", "río", "montaña", "playa", "desierto", "jardín", "ventana",
+  "puerta", "llave", "espejo", "foto", "carta", "teléfono", "mensaje", "canción",
+  "música", "ritmo", "estribillo", "coro", "voz", "grito", "susurro", "silencio",
+  "luz", "sombra", "día", "madrugada", "amanecer", "atardecer", "primavera", "verano",
+  "otoño", "invierno", "boda", "divorcio", "separación", "unión", "encuentro", "despedida",
+  "hola", "adiós", "perdón", "gracias", "te quiero", "te amo", "te extraño", "te dejo",
+  "besos", "abrazos", "lágrima", "dolor", "alegría", "tristeza", "pasión", "fuego"
+];
+
+let currentIndex = 0;
+let timerInterval = null;
+let timeLeft = 60;
+let isPaused = false;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startGame() {
+  currentIndex = 0;
+  showPlayerScreen();
+}
+
+function showPlayerScreen() {
+  clearInterval(timerInterval);
+  document.getElementById('playerName').textContent = players[currentIndex];
+  showScreen('playerScreen');
+}
+
+function drawCards() {
+  const concepto = conceptos[Math.floor(Math.random() * conceptos.length)];
+  const palabra = palabras[Math.floor(Math.random() * palabras.length)];
+
+  document.getElementById('playPlayerName').textContent = players[currentIndex];
+  document.getElementById('conceptoText').textContent = concepto;
+  document.getElementById('palabraText').textContent = palabra;
+
+  showScreen('playScreen');
+  startTimer();
+}
+
+function startTimer() {
+  timeLeft = 60;
+  isPaused = false;
+  updateTimerDisplay();
+  document.getElementById('pauseBtn').textContent = 'Pausa';
+
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    if (!isPaused) {
+      timeLeft--;
+      updateTimerDisplay();
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        nextPlayer();
+      }
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft / 60);
+  const s = timeLeft % 60;
+  const display = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+  const el = document.getElementById('timerDisplay');
+  el.textContent = display;
+  el.className = 'timer';
+  if (timeLeft <= 10 && timeLeft > 0) el.classList.add('critical');
+  else if (timeLeft <= 20) el.classList.add('warning');
+}
+
+function togglePause() {
+  isPaused = !isPaused;
+  document.getElementById('pauseBtn').textContent = isPaused ? 'Reanudar' : 'Pausa';
+}
+
+function nextPlayer() {
+  currentIndex = (currentIndex + 1) % players.length;
+  showPlayerScreen();
+}
+
+function exitGame() {
+  clearInterval(timerInterval);
+  currentIndex = 0;
+  showScreen('startScreen');
+}
+</script>
+</body>
+</html>
